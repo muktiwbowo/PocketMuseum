@@ -6,5 +6,6 @@ data class DataCollection(
     val id: Int,
     val name: String,
     val category: String,
-    val gradient: Brush
+    val gradient: Brush,
+    val imageUrl: String? = ""
 )

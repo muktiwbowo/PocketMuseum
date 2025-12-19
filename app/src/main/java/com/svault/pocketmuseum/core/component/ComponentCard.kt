@@ -1,5 +1,6 @@
 package com.svault.pocketmuseum.core.component
 
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,17 +15,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.svault.pocketmuseum.core.theme.museumDark
 import com.svault.pocketmuseum.core.theme.museumGold
 import com.svault.pocketmuseum.core.theme.white
-import com.svault.pocketmuseum.data.DataCollection
+import com.svault.pocketmuseum.data.model.CollectionItem
 
 @Composable
 fun ComponentCard(
-    item: DataCollection,
+    item: CollectionItem,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
@@ -43,8 +46,25 @@ fun ComponentCard(
                     .fillMaxWidth()
                     .aspectRatio(1f)
                     .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-                    .background(item.gradient)
-            )
+            ) {
+                if (item.imagePath != null) {
+                    AsyncImage(
+                        model = Uri.parse(item.imagePath),
+                        contentDescription = item.name,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1f),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1f)
+                            .background(item.getGradient())
+                    )
+                }
+            }
 
             Column(
                 modifier = Modifier
@@ -56,7 +76,7 @@ fun ComponentCard(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = museumDark,
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
 

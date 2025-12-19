@@ -22,13 +22,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -38,24 +34,22 @@ import com.svault.pocketmuseum.core.navigation.Screen
 import com.svault.pocketmuseum.core.component.ComponentCard
 import com.svault.pocketmuseum.core.component.ComponentChip
 import com.svault.pocketmuseum.core.theme.PocketMuseumTheme
-import com.svault.pocketmuseum.core.theme.accentBurgundy
-import com.svault.pocketmuseum.core.theme.accentOlive
-import com.svault.pocketmuseum.core.theme.accentTeal
-import com.svault.pocketmuseum.core.theme.itemGradient1
-import com.svault.pocketmuseum.core.theme.itemGradient2
 import com.svault.pocketmuseum.core.theme.museumCream
 import com.svault.pocketmuseum.core.theme.museumDark
 import com.svault.pocketmuseum.core.theme.museumGold
 import com.svault.pocketmuseum.core.theme.museumGray
 import com.svault.pocketmuseum.core.theme.white
-import com.svault.pocketmuseum.data.DataCollection
+import com.svault.pocketmuseum.presentation.viewmodel.CollectionViewModel
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun HomeScreen(navController: NavHostController) {
+fun HomeScreen(
+    navController: NavHostController,
+    viewModel: CollectionViewModel = koinViewModel()
+) {
     val categories = listOf("All", "Art", "Book", "Tech", "Nature", "Vintage")
-    val collections = getDummyCollections()
-
-    var selectedCategory by remember { mutableStateOf("All") }
+    val collections by viewModel.collections.collectAsState()
+    val selectedCategory by viewModel.selectedCategory.collectAsState()
 
     val filteredCollections = if (selectedCategory == "All") {
         collections
@@ -118,7 +112,7 @@ fun HomeScreen(navController: NavHostController) {
                             ComponentChip(
                                 category = category,
                                 isSelected = category == selectedCategory,
-                                onClick = { selectedCategory = category }
+                                onClick = { viewModel.setSelectedCategory(category) }
                             )
                         }
                     }
@@ -160,98 +154,6 @@ fun HomeScreen(navController: NavHostController) {
             }
         }
     }
-}
-
-private fun getDummyCollections(): List<DataCollection> {
-    return listOf(
-        DataCollection(
-            id = 1,
-            name = "Ancient Vase",
-            category = "Art",
-            gradient = itemGradient1
-        ),
-        DataCollection(
-            id = 2,
-            name = "Vintage Camera",
-            category = "Tech",
-            gradient = itemGradient2
-        ),
-        DataCollection(
-            id = 3,
-            name = "Renaissance Painting",
-            category = "Art",
-            gradient = Brush.linearGradient(
-                colors = listOf(
-                    accentBurgundy.copy(alpha = 0.3f),
-                    accentBurgundy.copy(alpha = 0.6f)
-                )
-            )
-        ),
-        DataCollection(
-            id = 4,
-            name = "Rare Manuscript",
-            category = "Book",
-            gradient = itemGradient1
-        ),
-        DataCollection(
-            id = 5,
-            name = "Antique Telescope",
-            category = "Tech",
-            gradient = Brush.linearGradient(
-                colors = listOf(accentTeal.copy(alpha = 0.3f), accentTeal.copy(alpha = 0.6f))
-            )
-        ),
-        DataCollection(
-            id = 6,
-            name = "Fossil Collection",
-            category = "Nature",
-            gradient = Brush.linearGradient(
-                colors = listOf(accentOlive.copy(alpha = 0.3f), accentOlive.copy(alpha = 0.6f))
-            )
-        ),
-        DataCollection(
-            id = 7,
-            name = "Classical Sculpture",
-            category = "Art",
-            gradient = itemGradient2
-        ),
-        DataCollection(
-            id = 8,
-            name = "First Edition Novel",
-            category = "Book",
-            gradient = Brush.linearGradient(
-                colors = listOf(Color(0xFFB39169), Color(0xFF8B6F47))
-            )
-        ),
-        DataCollection(
-            id = 9,
-            name = "Victorian Jewelry",
-            category = "Vintage",
-            gradient = Brush.linearGradient(
-                colors = listOf(Color(0xFFD4AF37), Color(0xFFAA8B2E))
-            )
-        ),
-        DataCollection(
-            id = 10,
-            name = "Rare Minerals",
-            category = "Nature",
-            gradient = itemGradient1
-        ),
-        DataCollection(
-            id = 11,
-            name = "Typewriter",
-            category = "Vintage",
-            gradient = itemGradient2
-        ),
-        DataCollection(
-            id = 12,
-            name = "Ancient Coins",
-            category = "Vintage",
-            gradient = Brush.linearGradient(
-                colors = listOf(Color(0xFFC9B37C), Color(0xFF9A8050))
-            )
-        )
-    )
 }
 
 @Preview(showBackground = true)

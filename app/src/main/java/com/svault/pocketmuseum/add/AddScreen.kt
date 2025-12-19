@@ -1,5 +1,6 @@
 package com.svault.pocketmuseum.add
 
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -19,7 +20,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Face
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -39,31 +39,36 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.svault.pocketmuseum.core.component.CustomDatePickerField
+import com.svault.pocketmuseum.core.component.ImagePickerSection
+import com.svault.pocketmuseum.core.component.dottedBorder
 import com.svault.pocketmuseum.core.theme.PocketMuseumTheme
 import com.svault.pocketmuseum.core.theme.museumCream
 import com.svault.pocketmuseum.core.theme.museumDark
 import com.svault.pocketmuseum.core.theme.museumGold
 import com.svault.pocketmuseum.core.theme.museumGray
 import com.svault.pocketmuseum.core.theme.white
+import com.svault.pocketmuseum.presentation.viewmodel.CollectionViewModel
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun AddScreen(navController: NavHostController) {
+fun AddScreen(
+    navController: NavHostController,
+    viewModel: CollectionViewModel = koinViewModel()
+) {
     var itemName by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("") }
     var dateAcquired by remember { mutableStateOf("") }
     var categoryExpanded by remember { mutableStateOf(false) }
+    var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
 
     val categories = listOf("Art", "Book", "Tech", "Nature", "Vintage")
 
@@ -91,27 +96,13 @@ fun AddScreen(navController: NavHostController) {
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(250.dp)
-                        .dottedBorder(
-                            color = museumGold,
-                            strokeWidth = 2.dp,
-                            dashLength = 10.dp,
-                            gapLength = 10.dp,
-                            cornerRadius = 16.dp
-                        )
-                        .background(museumCream, RoundedCornerShape(16.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Face,
-                        contentDescription = "Image Placeholder",
-                        tint = museumGold,
-                        modifier = Modifier.size(48.dp)
-                    )
-                }
+                // Image Picker Section
+                ImagePickerSection(
+                    imageUri = selectedImageUri,
+                    onImageSelected = { uri ->
+                        selectedImageUri = uri
+                    }
+                )
 
                 Spacer(modifier = Modifier.height(24.dp))
 
@@ -256,35 +247,13 @@ fun AddScreen(navController: NavHostController) {
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                Text(
-                    text = "Date Acquired",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = museumDark,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-
-                OutlinedTextField(
+                // Date Acquired Field with Custom Date Picker
+                CustomDatePickerField(
+                    label = "Date Acquired",
                     value = dateAcquired,
-                    onValueChange = { dateAcquired = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = {
-                        Text(
-                            text = "MM/DD/YYYY",
-                            color = museumGray
-                        )
-                    },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = museumGold,
-                        unfocusedBorderColor = museumGold,
-                        focusedContainerColor = white,
-                        unfocusedContainerColor = white,
-                        cursorColor = museumGold,
-                        focusedTextColor = museumDark,
-                        unfocusedTextColor = museumDark
-                    ),
-                    shape = RoundedCornerShape(12.dp),
-                    singleLine = true
+                    onDateSelected = { date ->
+                        dateAcquired = date
+                    }
                 )
 
                 Spacer(modifier = Modifier.height(32.dp))
@@ -316,7 +285,18 @@ fun AddScreen(navController: NavHostController) {
                     }
 
                     Button(
-                        onClick = { /* Handle Add to Collection */ },
+                        onClick = {
+                            if (itemName.isNotBlank() && selectedCategory.isNotBlank()) {
+                                viewModel.insertCollection(
+                                    name = itemName,
+                                    description = description,
+                                    category = selectedCategory,
+                                    dateAcquired = dateAcquired,
+                                    imagePath = selectedImageUri?.toString()
+                                )
+                                navController.popBackStack()
+                            }
+                        },
                         modifier = Modifier
                             .weight(1f)
                             .height(56.dp),
@@ -324,7 +304,8 @@ fun AddScreen(navController: NavHostController) {
                             containerColor = museumGold,
                             contentColor = white
                         ),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(12.dp),
+                        enabled = itemName.isNotBlank() && selectedCategory.isNotBlank()
                     ) {
                         Text(
                             text = "Add to Collection",
@@ -374,28 +355,6 @@ fun AddTopBar(onBackClick: () -> Unit = {}) {
 
         Spacer(modifier = Modifier.size(56.dp))
     }
-}
-
-fun Modifier.dottedBorder(
-    color: Color,
-    strokeWidth: androidx.compose.ui.unit.Dp = 1.dp,
-    dashLength: androidx.compose.ui.unit.Dp = 4.dp,
-    gapLength: androidx.compose.ui.unit.Dp = 4.dp,
-    cornerRadius: androidx.compose.ui.unit.Dp = 0.dp
-) = this.drawBehind {
-    val pathEffect = PathEffect.dashPathEffect(
-        intervals = floatArrayOf(dashLength.toPx(), gapLength.toPx()),
-        phase = 0f
-    )
-
-    drawRoundRect(
-        color = color,
-        style = Stroke(
-            width = strokeWidth.toPx(),
-            pathEffect = pathEffect
-        ),
-        cornerRadius = CornerRadius(cornerRadius.toPx())
-    )
 }
 
 @Preview(showBackground = true)

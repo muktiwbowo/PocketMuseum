@@ -41,13 +41,16 @@ import com.svault.pocketmuseum.core.theme.museumCream
 import com.svault.pocketmuseum.core.theme.museumGold
 import com.svault.pocketmuseum.core.theme.museumGray
 import com.svault.pocketmuseum.core.theme.white
+import com.svault.pocketmuseum.presentation.viewmodel.CollectionViewModel
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun DetailScreen(
     navController: NavHostController,
     itemId: Int = 0,
     itemName: String = "",
-    itemCategory: String = ""
+    itemCategory: String = "",
+    viewModel: CollectionViewModel = koinViewModel()
 ) {
     Scaffold(
         modifier = Modifier.fillMaxSize()
@@ -56,7 +59,11 @@ fun DetailScreen(
             modifier = Modifier.padding(paddingValues)
         ) {
             DetailTopBar(
-                onBackClick = { navController.popBackStack() }
+                onBackClick = { navController.popBackStack() },
+                onDeleteClick = {
+                    viewModel.deleteCollection(itemId)
+                    navController.popBackStack()
+                }
             )
 
             HorizontalDivider(
@@ -196,7 +203,10 @@ fun DetailContent(
 }
 
 @Composable
-fun DetailTopBar(onBackClick: () -> Unit = {}) {
+fun DetailTopBar(
+    onBackClick: () -> Unit = {},
+    onDeleteClick: () -> Unit = {}
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -232,12 +242,10 @@ fun DetailTopBar(onBackClick: () -> Unit = {}) {
                 )
             }
 
-            IconButton(modifier = Modifier.size(56.dp), onClick = {
-                // navigate back to home screen
-            }) {
+            IconButton(modifier = Modifier.size(56.dp), onClick = onDeleteClick) {
                 Icon(
                     imageVector = Icons.Outlined.Delete,
-                    contentDescription = "Back Button",
+                    contentDescription = "Delete Button",
                     tint = museumGold,
                     modifier = Modifier
                         .border(2.dp, museumGold, RoundedCornerShape(8.dp))
