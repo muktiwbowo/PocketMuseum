@@ -1,13 +1,11 @@
 package com.svault.pocketmuseum.home
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,11 +13,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -28,13 +23,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.svault.pocketmuseum.core.component.ComponentCard
+import com.svault.pocketmuseum.core.component.ComponentChip
 import com.svault.pocketmuseum.core.theme.PocketMuseumTheme
 import com.svault.pocketmuseum.core.theme.accentBurgundy
 import com.svault.pocketmuseum.core.theme.accentOlive
@@ -105,7 +100,7 @@ fun HomeScreen() {
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp)
                     ) {
                         items(items = categories) { category ->
-                            CategoryChip(category = category)
+                            ComponentChip(category = category)
                         }
                     }
 
@@ -124,7 +119,7 @@ fun HomeScreen() {
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     rowItems.forEach { item ->
-                        CollectionCard(
+                        ComponentCard(
                             item = item,
                             modifier = Modifier.weight(1f)
                         )
@@ -134,69 +129,6 @@ fun HomeScreen() {
                         Box(modifier = Modifier.weight(1f))
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CategoryChip(category: String) {
-    Text(
-        text = category,
-        modifier = Modifier
-            .background(white, CircleShape)
-            .border(1.dp, color = museumGold, CircleShape)
-            .padding(vertical = 8.dp, horizontal = 16.dp),
-        color = museumGray,
-        style = MaterialTheme.typography.bodyMedium
-    )
-}
-
-@Composable
-private fun CollectionCard(
-    item: CollectionData,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = white),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
-                    .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-                    .background(item.gradient)
-            )
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp)
-            ) {
-                Text(
-                    text = item.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = museumDark,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                Text(
-                    text = item.category,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = white,
-                    modifier = Modifier
-                        .padding(top = 8.dp)
-                        .background(museumGold, RoundedCornerShape(4.dp))
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                )
             }
         }
     }
@@ -296,7 +228,7 @@ private fun getDummyCollections(): List<CollectionData> {
 
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
+fun HomePreview() {
     PocketMuseumTheme {
         HomeScreen()
     }
