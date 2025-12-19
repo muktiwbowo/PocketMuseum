@@ -22,12 +22,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
+import com.svault.pocketmuseum.core.navigation.Screen
 import com.svault.pocketmuseum.core.component.ComponentCard
 import com.svault.pocketmuseum.core.component.ComponentChip
 import com.svault.pocketmuseum.core.theme.PocketMuseumTheme
@@ -44,15 +51,23 @@ import com.svault.pocketmuseum.core.theme.white
 import com.svault.pocketmuseum.data.DataCollection
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(navController: NavHostController) {
     val categories = listOf("All", "Art", "Book", "Tech", "Nature", "Vintage")
     val collections = getDummyCollections()
+
+    var selectedCategory by remember { mutableStateOf("All") }
+
+    val filteredCollections = if (selectedCategory == "All") {
+        collections
+    } else {
+        collections.filter { it.category == selectedCategory }
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { },
+                onClick = { navController.navigate(Screen.Add.route) },
                 containerColor = museumGold,
                 shape = CircleShape
             ) {
@@ -84,7 +99,7 @@ fun HomeScreen() {
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "${collections.size} ARTIFACTS",
+                            text = "${filteredCollections.size} ARTIFACTS",
                             style = MaterialTheme.typography.bodyMedium,
                             color = museumGray,
                             modifier = Modifier.padding(top = 4.dp)
@@ -100,7 +115,11 @@ fun HomeScreen() {
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp)
                     ) {
                         items(items = categories) { category ->
-                            ComponentChip(category = category)
+                            ComponentChip(
+                                category = category,
+                                isSelected = category == selectedCategory,
+                                onClick = { selectedCategory = category }
+                            )
                         }
                     }
 
@@ -111,7 +130,7 @@ fun HomeScreen() {
                 }
             }
 
-            items(collections.chunked(2)) { rowItems ->
+            items(filteredCollections.chunked(2)) { rowItems ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -121,7 +140,16 @@ fun HomeScreen() {
                     rowItems.forEach { item ->
                         ComponentCard(
                             item = item,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                navController.navigate(
+                                    Screen.Detail.createRoute(
+                                        itemId = item.id,
+                                        itemName = item.name,
+                                        itemCategory = item.category
+                                    )
+                                )
+                            }
                         )
                     }
 
@@ -230,6 +258,6 @@ private fun getDummyCollections(): List<DataCollection> {
 @Composable
 fun HomePreview() {
     PocketMuseumTheme {
-        HomeScreen()
+        HomeScreen(navController = rememberNavController())
     }
 }

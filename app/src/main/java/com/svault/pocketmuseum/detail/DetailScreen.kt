@@ -34,6 +34,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import com.svault.pocketmuseum.core.theme.PocketMuseumTheme
 import com.svault.pocketmuseum.core.theme.museumCream
 import com.svault.pocketmuseum.core.theme.museumGold
@@ -41,14 +43,21 @@ import com.svault.pocketmuseum.core.theme.museumGray
 import com.svault.pocketmuseum.core.theme.white
 
 @Composable
-fun DetailScreen() {
+fun DetailScreen(
+    navController: NavHostController,
+    itemId: Int = 0,
+    itemName: String = "",
+    itemCategory: String = ""
+) {
     Scaffold(
         modifier = Modifier.fillMaxSize()
     ) { paddingValues ->
         Column(
             modifier = Modifier.padding(paddingValues)
         ) {
-            DetailTopBar()
+            DetailTopBar(
+                onBackClick = { navController.popBackStack() }
+            )
 
             HorizontalDivider(
                 modifier = Modifier.fillMaxWidth(),
@@ -56,13 +65,19 @@ fun DetailScreen() {
                 color = museumGold
             )
 
-            DetailContent()
+            DetailContent(
+                itemName = itemName,
+                itemCategory = itemCategory
+            )
         }
     }
 }
 
 @Composable
-fun DetailContent() {
+fun DetailContent(
+    itemName: String = "Vintage Brass Compass",
+    itemCategory: String = "Vintage"
+) {
     Column(
         modifier = Modifier
             .padding(16.dp)
@@ -92,7 +107,8 @@ fun DetailContent() {
 
         Text(
             modifier = Modifier.fillMaxWidth(),
-            text = "Vintage Brass Compass", fontWeight = FontWeight.Bold,
+            text = itemName,
+            fontWeight = FontWeight.Bold,
             fontSize = 24.sp
         )
 
@@ -150,7 +166,7 @@ fun DetailContent() {
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Vintage",
+                    text = itemCategory,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -180,7 +196,7 @@ fun DetailContent() {
 }
 
 @Composable
-fun DetailTopBar() {
+fun DetailTopBar(onBackClick: () -> Unit = {}) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -189,9 +205,7 @@ fun DetailTopBar() {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(modifier = Modifier.size(56.dp), onClick = {
-            // navigate back to home screen
-        }) {
+        IconButton(modifier = Modifier.size(56.dp), onClick = onBackClick) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                 contentDescription = "Back Button",
@@ -239,6 +253,10 @@ fun DetailTopBar() {
 @Composable
 fun DetailScreenPreview() {
     PocketMuseumTheme {
-        DetailScreen()
+        DetailScreen(
+            navController = rememberNavController(),
+            itemName = "Vintage Brass Compass",
+            itemCategory = "Vintage"
+        )
     }
 }

@@ -48,6 +48,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import com.svault.pocketmuseum.core.theme.PocketMuseumTheme
 import com.svault.pocketmuseum.core.theme.museumCream
 import com.svault.pocketmuseum.core.theme.museumDark
@@ -56,7 +58,7 @@ import com.svault.pocketmuseum.core.theme.museumGray
 import com.svault.pocketmuseum.core.theme.white
 
 @Composable
-fun AddScreen() {
+fun AddScreen(navController: NavHostController) {
     var itemName by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("") }
@@ -73,7 +75,9 @@ fun AddScreen() {
                 .padding(paddingValues)
                 .fillMaxSize()
         ) {
-            AddTopBar()
+            AddTopBar(
+                onBackClick = { navController.popBackStack() }
+            )
 
             HorizontalDivider(
                 modifier = Modifier.fillMaxWidth(),
@@ -290,7 +294,7 @@ fun AddScreen() {
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     OutlinedButton(
-                        onClick = { /* Handle Cancel */ },
+                        onClick = { navController.popBackStack() },
                         modifier = Modifier
                             .weight(1f)
                             .height(56.dp),
@@ -337,7 +341,7 @@ fun AddScreen() {
 }
 
 @Composable
-fun AddTopBar() {
+fun AddTopBar(onBackClick: () -> Unit = {}) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -348,9 +352,7 @@ fun AddTopBar() {
     ) {
         IconButton(
             modifier = Modifier.size(56.dp),
-            onClick = {
-                // navigate back to home screen
-            }
+            onClick = onBackClick
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
@@ -400,6 +402,6 @@ fun Modifier.dottedBorder(
 @Composable
 fun AddScreenPreview() {
     PocketMuseumTheme {
-        AddScreen()
+        AddScreen(navController = rememberNavController())
     }
 }
