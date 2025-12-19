@@ -41,7 +41,7 @@ import com.svault.pocketmuseum.core.theme.museumDark
 import com.svault.pocketmuseum.core.theme.museumGold
 import com.svault.pocketmuseum.core.theme.museumGray
 import com.svault.pocketmuseum.core.theme.white
-import com.svault.pocketmuseum.data.CollectionData
+import com.svault.pocketmuseum.data.DataCollection
 
 @Composable
 fun HomeScreen() {
@@ -134,21 +134,21 @@ fun HomeScreen() {
     }
 }
 
-private fun getDummyCollections(): List<CollectionData> {
+private fun getDummyCollections(): List<DataCollection> {
     return listOf(
-        CollectionData(
+        DataCollection(
             id = 1,
             name = "Ancient Vase",
             category = "Art",
             gradient = itemGradient1
         ),
-        CollectionData(
+        DataCollection(
             id = 2,
             name = "Vintage Camera",
             category = "Tech",
             gradient = itemGradient2
         ),
-        CollectionData(
+        DataCollection(
             id = 3,
             name = "Renaissance Painting",
             category = "Art",
@@ -159,13 +159,13 @@ private fun getDummyCollections(): List<CollectionData> {
                 )
             )
         ),
-        CollectionData(
+        DataCollection(
             id = 4,
             name = "Rare Manuscript",
             category = "Book",
             gradient = itemGradient1
         ),
-        CollectionData(
+        DataCollection(
             id = 5,
             name = "Antique Telescope",
             category = "Tech",
@@ -173,7 +173,7 @@ private fun getDummyCollections(): List<CollectionData> {
                 colors = listOf(accentTeal.copy(alpha = 0.3f), accentTeal.copy(alpha = 0.6f))
             )
         ),
-        CollectionData(
+        DataCollection(
             id = 6,
             name = "Fossil Collection",
             category = "Nature",
@@ -181,13 +181,13 @@ private fun getDummyCollections(): List<CollectionData> {
                 colors = listOf(accentOlive.copy(alpha = 0.3f), accentOlive.copy(alpha = 0.6f))
             )
         ),
-        CollectionData(
+        DataCollection(
             id = 7,
             name = "Classical Sculpture",
             category = "Art",
             gradient = itemGradient2
         ),
-        CollectionData(
+        DataCollection(
             id = 8,
             name = "First Edition Novel",
             category = "Book",
@@ -195,7 +195,7 @@ private fun getDummyCollections(): List<CollectionData> {
                 colors = listOf(Color(0xFFB39169), Color(0xFF8B6F47))
             )
         ),
-        CollectionData(
+        DataCollection(
             id = 9,
             name = "Victorian Jewelry",
             category = "Vintage",
@@ -203,19 +203,19 @@ private fun getDummyCollections(): List<CollectionData> {
                 colors = listOf(Color(0xFFD4AF37), Color(0xFFAA8B2E))
             )
         ),
-        CollectionData(
+        DataCollection(
             id = 10,
             name = "Rare Minerals",
             category = "Nature",
             gradient = itemGradient1
         ),
-        CollectionData(
+        DataCollection(
             id = 11,
             name = "Typewriter",
             category = "Vintage",
             gradient = itemGradient2
         ),
-        CollectionData(
+        DataCollection(
             id = 12,
             name = "Ancient Coins",
             category = "Vintage",

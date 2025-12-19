@@ -20,11 +20,11 @@ import androidx.compose.ui.unit.dp
 import com.svault.pocketmuseum.core.theme.museumDark
 import com.svault.pocketmuseum.core.theme.museumGold
 import com.svault.pocketmuseum.core.theme.white
-import com.svault.pocketmuseum.data.CollectionData
+import com.svault.pocketmuseum.data.DataCollection
 
 @Composable
 fun ComponentCard(
-    item: CollectionData,
+    item: DataCollection,
     modifier: Modifier = Modifier
 ) {
     Card(
